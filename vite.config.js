@@ -27,6 +27,11 @@ export const pwaOptions = {
   // es añadir aquí `manifestFilename: 'manifest.json'` (spec §10).
   includeAssets: ['favicon-64.png', 'robots.txt'],
   manifest: {
+    // Identidad PWA explícita: NO debe depender del start_url (sin id, Chrome
+    // la deriva de la ruta y un cambio de BASE re-liga la instalación). Iguala
+    // el id implícito actual para conservar las instalaciones existentes; en
+    // esta misma GitHub Pages vive otra PWA distinta en otra ruta.
+    id: '/pwa-games-tracker/',
     name: 'Game Tracker',
     short_name: 'GameTracker',
     description:

@@ -7,7 +7,7 @@ import { html, qs } from '../lib/dom.js';
 import { formatError, isAbortError } from '../lib/errors.js';
 import { store } from '../app.js';
 import { importDoc, newLibrary } from '../data/library.js';
-import { markConnected } from '../data/filelink.js';
+import { markConnected, storedLinkHandle } from '../data/filelink.js';
 import { sha256Hex } from '../services/hash.js';
 import { hasFsa, JSON_ACCEPT, pickJsonText } from '../services/fsa.js';
 
@@ -68,7 +68,7 @@ export async function handleImportPick() {
   if (!hasFsa()) return;
   importError = null;
   try {
-    const picked = await pickJsonText();
+    const picked = await pickJsonText({ startIn: await storedLinkHandle() });
     if (!picked) return;
     const imported = await handleImportText(picked.text, picked.name);
     // Con handle real la sesión nace conectada (elección deliberada, §5.5).

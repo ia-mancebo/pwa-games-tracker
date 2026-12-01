@@ -76,13 +76,19 @@ export const JSON_ACCEPT = (() => {
 /**
  * Abre el picker nativo de apertura; guarda el handle y devuelve el texto del
  * archivo con su nombre. Rechaza con `AbortError` si el usuario cancela.
+ * `startIn` fija el punto de partida del picker: cada app recuerda SU último
+ * .json en vez del último directorio del origen (compartido entre PWAs).
+ * @param {{ startIn?: unknown }} [options]
  * @returns {Promise<{ text: string, name: string }>}
  */
-export async function pickJsonText() {
+export async function pickJsonText({ startIn } = {}) {
   const picker = /** @type {(opts?: unknown) => Promise<unknown[]>} */ (
     /** @type {any} */ (self).showOpenFilePicker
   );
-  const handles = await picker.call(self, PICKER_OPTS);
+  // Spread, sin mutar PICKER_OPTS (JSON_ACCEPT se deriva de él); Chrome lanza
+  // TypeError si startIn llega como null, así que solo se añade con valor.
+  const opts = startIn != null ? { ...PICKER_OPTS, startIn } : PICKER_OPTS;
+  const handles = await picker.call(self, opts);
   const handle = /** @type {FsFileHandle} */ (handles[0]);
   setHandle(handle);
   const file = await handle.getFile();

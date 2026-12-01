@@ -241,6 +241,21 @@ export function markConnected(name) {
   return persist();
 }
 
+/**
+ * Handle guardado del enlace (IDB en producción) o null si no hay registro
+ * legible. Alimenta el `startIn` del picker: la app abre en SU último .json y
+ * no en el «último directorio del origen», compartido con otras PWAs.
+ * @returns {Promise<unknown>}
+ */
+export async function storedLinkHandle() {
+  try {
+    const record = await handleStore.get();
+    return record?.handle ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** @returns {string | null} */
 function currentName() {
   const { file, meta } = store.get();
@@ -303,9 +318,10 @@ function raiseConflict(fileText, fileHash) {
  */
 export async function pickAndConnect() {
   if (!hasFsa()) return pickViaInput();
+  const startIn = await storedLinkHandle();
   let picked;
   try {
-    picked = await pickJsonText();
+    picked = await pickJsonText({ startIn });
   } catch (err) {
     if (isAbortError(err)) return { status: 'cancelled' };
     return { status: 'error', error: formatError(err) };

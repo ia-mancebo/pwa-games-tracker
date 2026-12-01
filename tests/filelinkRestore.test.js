@@ -15,7 +15,7 @@ import {
   setConflictHandler,
   setHandleStore,
 } from '../src/data/filelink.js';
-import { setHandle } from '../src/services/fsa.js';
+import { getHandle, setHandle } from '../src/services/fsa.js';
 import { sha256Hex } from '../src/services/hash.js';
 
 /**
@@ -181,6 +181,30 @@ describe('persistencia del handle del enlace', () => {
     const res = await pickAndConnect();
     expect(res.status).toBe('connected');
     expect(savedHandles.get('file')?.name).toBe('game-tracker.json');
+  });
+
+  it('pickAndConnect abre el picker en el último archivo guardado de esta app (startIn)', async () => {
+    // Enlace previo recordado solo en el almacén (nueva sesión sin handle).
+    const previous = makeHandle(FILE_V1_TEXT);
+    await connectFile(FILE_V1_TEXT, previous);
+    setHandle(null);
+
+    const picked = makeHandle(FILE_V2_TEXT);
+    /** @type {any[]} */
+    const seen = [];
+    /** @type {any} */ (self).showOpenFilePicker = async (/** @type {any} */ opts) => {
+      seen.push(opts);
+      return [picked];
+    };
+
+    const res = await pickAndConnect();
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0].startIn).toBe(previous);
+    expect(res.status).toBe('connected');
+    expect(store.get().file.status).toBe('connected');
+    expect(store.get().doc?.games[0]?.title).toBe('Celeste');
+    expect(getHandle()).toBe(picked);
   });
 });
 

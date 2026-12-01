@@ -76,6 +76,9 @@ describe('configuración PWA del build (vite.config)', () => {
     expect(manifest.background_color).toBe('#151210');
     expect(typeof manifest.description).toBe('string');
     expect(manifest.description?.length).toBeGreaterThan(0);
+    // Identidad explícita y estable: iguala el id implícito histórico
+    // (start_url resuelto) para no re-ligar las instalaciones existentes.
+    expect(manifest.id).toBe('/pwa-games-tracker/');
 
     const icons = /** @type {any[]} */ (manifest.icons ?? []);
     expect(icons).toHaveLength(4);
