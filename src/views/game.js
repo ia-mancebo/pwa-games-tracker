@@ -1024,6 +1024,11 @@ function wire(container, store) {
       void removeTag(game, tag);
       return;
     }
+    if (pick('[data-tag-add-confirm]')) {
+      const input = qs('[data-tag-add]', surface.isConnected ? surface : container);
+      if (input instanceof HTMLInputElement) void addTag(game, input);
+      return;
+    }
     const editField = pick('[data-edit-field]');
     if (editField) {
       patchFicha(store, { field: editField.getAttribute('data-edit-field'), fieldError: null });
@@ -1275,7 +1280,10 @@ function wire(container, store) {
     const game = currentGame(store);
     if (!game) return;
 
-    if (target.matches('[data-tag-add]') && e.key === 'Enter') {
+    // keyCode 13 cubre teclas de acción virtuales que reportan otro `key`
+    // ('Go', 'Done'); NO se acepta 229 ('Unidentified'): durante la composición
+    // del IME cada tecla puede llegar así y se añadiría una etiqueta por letra.
+    if (target.matches('[data-tag-add]') && (e.key === 'Enter' || e.keyCode === 13)) {
       e.preventDefault();
       void addTag(game, /** @type {HTMLInputElement} */ (target));
       return;

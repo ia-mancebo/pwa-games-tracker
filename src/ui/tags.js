@@ -35,7 +35,8 @@ export function tagChipsHtml(tags) {
 
 /**
  * Editor de la Ficha: chips con botón × por etiqueta más el campo para añadir
- * (Enter). Sin etiquetas: pista «Sin etiquetas todavía.», campo siempre.
+ * (Enter o botón +). Sin etiquetas: pista «Sin etiquetas todavía.», campo y
+ * botón siempre.
  * @param {string[]} tags
  * @returns {string}
  */
@@ -44,15 +45,22 @@ export function tagEditorHtml(tags) {
     tags.length === 0
       ? raw('<span class="d-meta">Sin etiquetas todavía.</span>')
       : html`<div class="tag-list">${tags.map((tag) => chipHtml(tag, true))}</div>`;
+  // En móvil la tecla de acción del teclado virtual no siempre llega como
+  // Enter, así que la confirmación no puede depender solo de ella: el botón
+  // visible la ofrece siempre, con o sin teclado.
   return html`<div class="tag-edit">
     ${chips}
     <input
       type="text"
       class="tag-add"
       data-tag-add
+      enterkeyhint="done"
       placeholder="añadir…"
       aria-label="Añadir etiqueta propia"
     />
+    <button type="button" class="tag-add-btn" data-tag-add-confirm aria-label="Añadir etiqueta">
+      +
+    </button>
   </div>`;
 }
 

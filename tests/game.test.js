@@ -575,6 +575,25 @@ describe('reglas de edición de datos compartidos (spec §8.5)', () => {
     const chip = need(qs('[data-tag-remove="difícil"]', root));
     btn(chip).click();
     await vi.waitFor(() => expect(findGame('gi').tags).toEqual(['viciante']));
+
+    // Teclas de acción virtuales ('Go'/'Done'): otro `key`, mismo keyCode 13.
+    const goAdd = /** @type {HTMLInputElement} */ (need(qs('[data-tag-add]', root)));
+    goAdd.value = 'gesto';
+    const goEvent = new KeyboardEvent('keydown', { key: 'Go', bubbles: true });
+    Object.defineProperty(goEvent, 'keyCode', { value: 13 });
+    goAdd.dispatchEvent(goEvent);
+    await vi.waitFor(() => expect(findGame('gi').tags).toEqual(['viciante', 'gesto']));
+
+    // El botón visible confirma sin depender del teclado virtual.
+    const touchAdd = /** @type {HTMLInputElement} */ (need(qs('[data-tag-add]', root)));
+    touchAdd.value = 'toque';
+    btn(qs('[data-tag-add-confirm]', root)).click();
+    await vi.waitFor(() => expect(findGame('gi').tags).toEqual(['viciante', 'gesto', 'toque']));
+
+    // Con el campo vacío no añade nada.
+    btn(qs('[data-tag-add-confirm]', root)).click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(findGame('gi').tags).toEqual(['viciante', 'gesto', 'toque']);
   });
 
   it('alta manual: descripción, carátula, géneros, plataformas y capturas tienen formularios de edición', async () => {

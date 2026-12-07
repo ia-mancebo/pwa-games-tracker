@@ -55,20 +55,32 @@ describe('tagEditorHtml (Ficha: edición)', () => {
     expect(remove?.textContent?.trim()).toBe('×');
   });
 
-  it('incluye el campo [data-tag-add] con su aria-label', () => {
+  it('incluye el campo [data-tag-add] con su aria-label y enterkeyhint', () => {
     const box = document.createElement('div');
     box.innerHTML = tagEditorHtml(['retro']);
     const add = qs('[data-tag-add]', box);
     expect(add).toBeTruthy();
+    expect(add?.getAttribute('enterkeyhint')).toBe('done');
     expect(add?.getAttribute('placeholder')).toBe('añadir…');
     expect(add?.getAttribute('aria-label')).toBe('Añadir etiqueta propia');
   });
 
-  it('sin etiquetas muestra la pista y mantiene el campo de añadir', () => {
+  it('incluye el botón visible [data-tag-add-confirm] con su aria-label', () => {
+    const box = document.createElement('div');
+    box.innerHTML = tagEditorHtml(['retro']);
+    const confirm = qs('[data-tag-add-confirm]', box);
+    expect(confirm).toBeTruthy();
+    expect(confirm?.getAttribute('type')).toBe('button');
+    expect(confirm?.getAttribute('aria-label')).toBe('Añadir etiqueta');
+    expect(confirm?.textContent?.trim()).toBe('+');
+  });
+
+  it('sin etiquetas muestra la pista y mantiene el campo y el botón de añadir', () => {
     const box = document.createElement('div');
     box.innerHTML = tagEditorHtml([]);
     expect(qs('.d-meta', box)?.textContent?.trim()).toBe('Sin etiquetas todavía.');
     expect(qs('[data-tag-add]', box)).toBeTruthy();
+    expect(qs('[data-tag-add-confirm]', box)).toBeTruthy();
     expect(qs('[data-tag-remove]', box)).toBeNull();
   });
 });
